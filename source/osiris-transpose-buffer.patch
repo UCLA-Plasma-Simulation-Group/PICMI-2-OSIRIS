@@ -1,0 +1,45 @@
+diff --git a/source/vdf/os-vdf-math.f90 b/source/vdf/os-vdf-math.f90
+index 71e65e2..c43a821 100644
+--- a/source/vdf/os-vdf-math.f90
++++ b/source/vdf/os-vdf-math.f90
+@@ -741,6 +741,8 @@ end subroutine total_vdf
+ !-------------------------------------------------------------------------------
+ subroutine transpose_vdf( self, dir1, dir2, copy, tback )
+ 
++  use, intrinsic :: iso_c_binding
++
+   implicit none
+ 
+   type( t_vdf ), intent(inout) :: self
+@@ -758,6 +760,9 @@ subroutine transpose_vdf( self, dir1, dir2, copy, tback )
+ 
+   real(p_k_fld), dimension(:,:,:,:), pointer :: f3
+ 
++  type(c_ptr) :: tmp
++  integer, dimension(1) :: buffer_shape
++
+   ! if no action is required return silently
+   if (( dir1 == dir2 ) .or. ( self%x_dim_ == 1)) return
+ 
+@@ -947,6 +952,21 @@ subroutine transpose_vdf( self, dir1, dir2, copy, tback )
+ 
+   endif
+ 
++  ! The data was reallocated, so the buffer pointer must be associated again
++  buffer_shape(1) = self%f_dim_
++  do i = 1, self%x_dim_
++    buffer_shape(1) = buffer_shape(1) * (ub(i+1) - lb(i+1) + 1)
++  enddo
++
++  if ( self%x_dim_ == 2 ) then
++    tmp = c_loc( self%f2( lb(1), lb(2), lb(3) ) )
++  else
++    tmp = c_loc( self%f3( lb(1), lb(2), lb(3), lb(4) ) )
++  endif
++  call c_f_pointer( tmp, self%buffer, buffer_shape )
++
++  if ( .not. lcopy ) call self%zero()
++
+ end subroutine transpose_vdf
+ !-------------------------------------------------------------------------------
+ 
