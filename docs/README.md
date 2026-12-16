@@ -41,5 +41,10 @@ The user guide shows [how to run all three examples](user_guide.md#examples), in
 ## Status
 
 - Written for, and tested with, the open-source OSIRIS (osiris-code/osiris, commit a858fe1).
-- 1D, 2D, 3D and axisymmetric r-z decks are tested.
-- **Quasi-3D decks are untested**: the open-source OSIRIS does not have that algorithm, so the keywords are unverified.
+- 1D, 2D, 3D and axisymmetric r-z decks are tested, quasi-3D will be tested soon.
+
+
+Please submit your questions and feature requests to Frank Tsung at tsung@physics.ucla.edu.
+
+
+
